@@ -3,46 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Interactive Park Map</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
+  <title>Living Coast Discovery Center Map</title>
+  <link rel="stylesheet" href="https://jsdelivr.net" />
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    body, html { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; }
-    #map { height: 100%; width: 100%; background: #e6f2ff; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body, html { 
+      margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; 
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    #map { height: 100%; width: 100%; background: #e6f0ec; }
+
+    .header-pill {
+      position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 1000; background: rgba(252, 250, 245, 0.95);
+      padding: 10px 22px; border-radius: 999px;
+      border: 1.5px solid rgba(32, 106, 93, 0.25);
+      box-shadow: 0 4px 16px rgba(20, 61, 54, 0.15);
+      display: flex; align-items: center; gap: 8px;
+      white-space: nowrap;
+    }
+    .header-pill h1 {
+      margin: 0; font-family: 'Outfit', sans-serif;
+      font-size: 16px; font-weight: 700; color: #164e44;
+    }
+
     .locate-btn {
       position: absolute; bottom: 25px; right: 20px; z-index: 1000;
-      background: #007bff; color: white; border: none; border-radius: 50px;
-      padding: 12px 18px; font-size: 16px; font-weight: bold;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer;
+      background: #206a5d; color: #fcfaf5; border: none; border-radius: 50px;
+      padding: 13px 20px; font-family: 'Outfit', sans-serif;
+      font-size: 15px; font-weight: 600;
+      box-shadow: 0 4px 14px rgba(22, 78, 68, 0.35); cursor: pointer;
     }
+    .locate-btn:active { background: #164e44; transform: scale(0.96); }
+
+    .leaflet-control-attribution { display: none !important; }
+    .leaflet-popup-content-wrapper { border-radius: 14px; background: #fcfaf5; }
+    .leaflet-popup-content b { font-family: 'Outfit', sans-serif; color: #164e44; font-size: 15px; }
   </style>
 </head>
 <body>
 
+  <div class="header-pill">
+    <span>🐢</span>
+    <h1>Living Coast Discovery Center</h1>
+  </div>
+
   <div id="map"></div>
   <button class="locate-btn" onclick="findMe()">📍 Where Am I?</button>
 
-  <script src="https://unpkg.com"></script>
+  <script src="https://jsdelivr.net"></script>
   <script>
-    // 1. Replace these with your exact Top-Left and Bottom-Right GPS coordinates
     const topLeft = [32.6425, -117.1120];
     const bottomRight = [32.6375, -117.1050];
     const imageBounds = [topLeft, bottomRight];
 
-    // 2. Initialize the map
     const map = L.map('map', {
       maxBounds: imageBounds,
-      maxBoundsViscosity: 1.0
+      maxBoundsViscosity: 1.0,
+      zoomControl: false
     });
 
-    // 3. Overlay your custom map image onto the GPS coordinates
-    L.imageOverlay('livingcoastmap.pdf', imageBounds).addTo(map);
+    L.imageOverlay('livingcoastmap.png', imageBounds).addTo(map);
     map.fitBounds(imageBounds);
 
-    // 4. Add a sample clickable exhibit pin
     L.marker([32.6401, -117.1088]).addTo(map)
       .bindPopup("<b>Eagle Mesa</b><br>Meet our resident birds of prey!");
 
-    // 5. Live GPS tracking ("You Are Here" blue dot)
     let userMarker, accuracyCircle;
 
     function findMe() {
@@ -55,12 +82,12 @@
         accuracyCircle.setLatLng(e.latlng).setRadius(e.accuracy);
       } else {
         userMarker = L.circleMarker(e.latlng, {
-          radius: 8, fillColor: "#007bff", color: "#ffffff",
+          radius: 8, fillColor: "#0077b6", color: "#ffffff",
           weight: 3, opacity: 1, fillOpacity: 1
         }).addTo(map).bindPopup("You are here!");
 
         accuracyCircle = L.circle(e.latlng, {
-          radius: e.accuracy, color: '#007bff', fillOpacity: 0.15, weight: 1
+          radius: e.accuracy, color: '#0077b6', fillOpacity: 0.15, weight: 1
         }).addTo(map);
       }
     });
@@ -69,7 +96,6 @@
       alert("Please enable location permissions in your browser settings to see yourself on the map.");
     });
 
-    // Automatically ask for location on load
     findMe();
   </script>
 </body>
