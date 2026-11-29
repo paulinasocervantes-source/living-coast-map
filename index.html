@@ -3,121 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Living Coast Discovery Center Map</title>
+  <title>Interactive Park Map</title>
   <link rel="stylesheet" href="https://unpkg.com" />
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com/css2?family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body, html { 
-      margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; 
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #143d36;
-    }
-    #map { height: 100%; width: 100%; background: #e6f0ec; }
-
-    .header-pill {
-      position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
-      z-index: 1000; background: rgba(252, 250, 245, 0.94);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      padding: 10px 22px; border-radius: 999px;
-      border: 1.5px solid rgba(32, 106, 93, 0.22);
-      box-shadow: 0 4px 20px rgba(20, 61, 54, 0.14);
-      display: flex; align-items: center; gap: 9px;
-      white-space: nowrap;
-    }
-    .header-pill .icon { font-size: 18px; line-height: 1; }
-    .header-pill h1 {
-      margin: 0; font-family: 'Outfit', sans-serif;
-      font-size: 16px; font-weight: 700; color: #164e44; letter-spacing: 0.1px;
-    }
-
-    .toast {
-      position: absolute; top: 70px; left: 50%; transform: translateX(-50%);
-      z-index: 1000; background: rgba(22, 78, 68, 0.94); color: #fcfaf5;
-      padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
-      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
-      text-align: center; max-width: 88%;
-    }
-    .toast.show { opacity: 1; }
-
+    body, html { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; }
+    #map { height: 100%; width: 100%; background: #e6f2ff; }
     .locate-btn {
-      position: absolute; bottom: 28px; right: 20px; z-index: 1000;
-      background: #206a5d; color: #fcfaf5; border: none; border-radius: 999px;
-      padding: 14px 22px; font-family: 'Outfit', sans-serif;
-      font-size: 15px; font-weight: 600; letter-spacing: 0.2px;
-      box-shadow: 0 6px 20px rgba(22, 78, 68, 0.35);
-      display: flex; align-items: center; gap: 8px; cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease;
-    }
-    .locate-btn:active { transform: scale(0.95); background: #164e44; }
-
-    .leaflet-control-attribution { display: none !important; }
-    .leaflet-popup-content-wrapper {
-      background: #fcfaf5; border-radius: 16px; padding: 4px;
-      border: 1px solid rgba(32, 106, 93, 0.15);
-      box-shadow: 0 8px 24px rgba(20, 61, 54, 0.18);
-    }
-    .leaflet-popup-tip { background: #fcfaf5; }
-    .leaflet-popup-content {
-      margin: 12px 16px; font-size: 14px; line-height: 1.45; color: #2b3a36;
-    }
-    .leaflet-popup-content b {
-      display: block; font-family: 'Outfit', sans-serif;
-      font-size: 16px; color: #164e44; margin-bottom: 4px;
-    }
-
-    .gps-dot {
-      width: 18px; height: 18px; background: #0077b6;
-      border: 3px solid #ffffff; border-radius: 50%;
-      box-shadow: 0 0 0 4px rgba(0, 119, 182, 0.3);
+      position: absolute; bottom: 25px; right: 20px; z-index: 1000;
+      background: #007bff; color: white; border: none; border-radius: 50px;
+      padding: 12px 18px; font-size: 16px; font-weight: bold;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-  <div class="header-pill">
-    <span class="icon">🐢</span>
-    <h1>Living Coast Discovery Center</h1>
-  </div>
-
-  <div id="toast" class="toast"></div>
-
   <div id="map"></div>
-
-  <button class="locate-btn" onclick="findMe()">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
-    Where Am I?
-  </button>
+  <button class="locate-btn" onclick="findMe()">📍 Where Am I?</button>
 
   <script src="https://unpkg.com"></script>
   <script>
+    // 1. Replace these with your exact Top-Left and Bottom-Right GPS coordinates
     const topLeft = [32.6425, -117.1120];
     const bottomRight = [32.6375, -117.1050];
     const imageBounds = [topLeft, bottomRight];
 
+    // 2. Initialize the map
     const map = L.map('map', {
       maxBounds: imageBounds,
-      maxBoundsViscosity: 1.0,
-      zoomControl: false,
-      attributionControl: false
+      maxBoundsViscosity: 1.0
     });
 
-    L.imageOverlay('./livingcoastmap.png', imageBounds).addTo(map);
+    // 3. Overlay your custom map image onto the GPS coordinates
+    L.imageOverlay('zoo-map.png', imageBounds).addTo(map);
     map.fitBounds(imageBounds);
 
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 4000);
-    }
-
+    // 4. Add a sample clickable exhibit pin
     L.marker([32.6401, -117.1088]).addTo(map)
-      .bindPopup("<b>Eagle Mesa</b>Meet our resident hawks, owls, and eagles.");
+      .bindPopup("<b>Eagle Mesa</b><br>Meet our resident birds of prey!");
 
+    // 5. Live GPS tracking ("You Are Here" blue dot)
     let userMarker, accuracyCircle;
 
     function findMe() {
@@ -125,29 +50,26 @@
     }
 
     map.on('locationfound', function(e) {
-      if (map.getBounds().contains(e.latlng)) {
-        if (userMarker) {
-          userMarker.setLatLng(e.latlng);
-          accuracyCircle.setLatLng(e.latlng).setRadius(e.accuracy);
-        } else {
-          const gpsIcon = L.divIcon({ className: 'gps-dot', iconSize: null });
-          userMarker = L.marker(e.latlng, { icon: gpsIcon }).addTo(map)
-            .bindPopup("<b>You are here</b>");
-
-          accuracyCircle = L.circle(e.latlng, {
-            radius: e.accuracy, color: '#0077b6', fillOpacity: 0.12, weight: 1
-          }).addTo(map);
-        }
+      if (userMarker) {
+        userMarker.setLatLng(e.latlng);
+        accuracyCircle.setLatLng(e.latlng).setRadius(e.accuracy);
       } else {
-        showToast("Off-site preview mode • Pinch to explore the map");
-        map.stopLocate();
+        userMarker = L.circleMarker(e.latlng, {
+          radius: 8, fillColor: "#007bff", color: "#ffffff",
+          weight: 3, opacity: 1, fillOpacity: 1
+        }).addTo(map).bindPopup("You are here!");
+
+        accuracyCircle = L.circle(e.latlng, {
+          radius: e.accuracy, color: '#007bff', fillOpacity: 0.15, weight: 1
+        }).addTo(map);
       }
     });
 
     map.on('locationerror', function() {
-      showToast("Enable location access in browser settings for live GPS");
+      alert("Please enable location permissions in your browser settings to see yourself on the map.");
     });
 
+    // Automatically ask for location on load
     findMe();
   </script>
 </body>
